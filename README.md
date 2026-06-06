@@ -1,10 +1,10 @@
 ## Project Overview
-This project was created as a way of deeping toes into the waters of AI but also as a way of introducing myself to the django library and it's capabilities. 
+This project was created as a way of deeping my toes into the waters of AI but also as a way of introducing myself to the django library and it's capabilities. 
 I remember taking a brief tutorial on the django library where we created an ML app for categorising flowers. We used the scikit-learn library (iris datatset) to train a model that classified flowers.
 
-It was really fun so I wanted to create something using the Django library. How I ended with this particular project was I learnt of the LSA Summarizer and I was really impressed with its speed and capabilities. Even with a potato PC like mine, it still manage to produce extremely decent results in milliseconds.
+It was really fun so I wanted to create something using the Django library. But how I ended with this particular project was I learnt of the LSA Summarizer and I was really impressed with its speed and capabilities. Even with a potato PC like mine, it still manage to produce extremely decent results in milliseconds.
 
-I call it the AI Summarizer and Quiz Generator. Could it benefit from a better name, maybe but this is the best I could come up with (I suck at naming things). 
+It dawned on me that I could build a simple project that implemented both ideas. I call it the AI Summarizer and Quiz Generator. Could it benefit from a better name, maybe, but this is the best I could come up with (I suck at naming things). 
 It is used to summarize moderately long paragraphs of text and generate quizzes from the summaries if the user wishes.
 
 Here are some screenshots 
@@ -56,9 +56,9 @@ pip install -r requirements.txt
 cd quiz_project
 cp .env.example .env
 ```
-### 7. Geneate a secret key and add it to your .env file 
+### 7. Generate a secret key and add it to your .env file 
 ```bash
-python -c "from django.core.management.utils import get_random_secret_key;print(get_random_secret_key())"
+python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
 ```
 
 ## Running the Server
