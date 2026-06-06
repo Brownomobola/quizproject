@@ -8,8 +8,8 @@ It dawned on me that I could build a simple project that implemented both ideas.
 It is used to summarize moderately long paragraphs of text and generate quizzes from the summaries if the user wishes.
 
 Here are some screenshots 
-![A screenshot of the homepage](Homepage.png)
-![A screenshot of the summary page](Summarypage.png)
+![A screenshot of the homepage](pictures/Homepage.png)
+![A screenshot of the summary page](pictures/Summarypage.png)
 Forgive the boring background :)
 
 ## Tech Stack
