@@ -1,0 +1,130 @@
+{% extends 'summarizer/base.html' %}
+
+{% block title %}Home - AI Quiz Generator{% endblock %}
+
+{% block content %}
+<h1>📚 AI Summary & Quiz Generator</h1>
+<p class="subtitle">Transform any text into concise summaries and interactive quizzes</p>
+
+{% if error %}
+<div class="alert alert-error">
+    {{ error }}
+</div>
+{% endif %}
+
+<form method="post" action="{% url 'summarizer:generate_summary' %}" enctype="multipart/form-data">
+    {% csrf_token %}
+    
+    <div class="form-group">
+        <label for="text">📝 Enter Text:</label>
+        <textarea name="text" id="text" placeholder="Paste your text here..."></textarea>
+    </div>
+    
+    <div class="divider">OR</div>
+    
+    <div class="form-group">
+        <label for="file">📎 Upload a Text File:</label>
+        <input type="file" name="file" id="file" accept=".txt">
+    </div>
+    
+    <div class="form-group">
+        <label for="num_sentences">🔢 Number of Sentences in Summary:</label>
+        <input type="number" name="num_sentences" id="num_sentences" value="5" min="1" max="20">
+    </div>
+    
+    <div class="button-group">
+        <button type="submit">Generate Summary ✨</button>
+        <a href="{% url 'summarizer:history' %}" class="btn btn-secondary">View History 📜</a>
+    </div>
+</form>
+
+{% if recent_summaries %}
+<div style="margin-top: 40px;">
+    <h2>📊 Recent Summaries</h2>
+    <div class="history-list">
+        {% for summary in recent_summaries %}
+        <div class="history-item">
+            <div class="history-header">
+                <span class="history-date">{{ summary.created_at|date:"M d, Y - H:i" }}</span>
+                <span class="history-stats">{{ summary.summary_word_count }} words | {{ summary.quizzes.count }} quiz(zes)</span>
+            </div>
+            <div class="history-preview">
+                {{ summary.summary_text|truncatewords:20 }}
+            </div>
+            <a href="{% url 'summarizer:view_summary' summary.id %}" class="history-link">View Details →</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<style>
+.history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.history-item {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+    border-left: 4px solid #667eea;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.history-item:hover {
+    transform: translateX(5px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.history-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 0.9em;
+}
+
+.history-date {
+    color: #667eea;
+    font-weight: 600;
+}
+
+.history-stats {
+    color: #666;
+}
+
+.history-preview {
+    color: #333;
+    line-height: 1.6;
+    margin-bottom: 10px;
+}
+
+.history-link {
+    color: #667eea;
+    text-decoration: none;
+    font-weight: 600;
+    display: inline-block;
+    margin-top: 10px;
+}
+
+.history-link:hover {
+    text-decoration: underline;
+}
+</style>
+
+<script>
+    document.getElementById('file').addEventListener('change', function() {
+        if (this.files.length > 0) {
+            document.getElementById('text').value = '';
+        }
+    });
+    
+    document.getElementById('text').addEventListener('input', function() {
+        if (this.value.trim()) {
+            document.getElementById('file').value = '';
+        }
+    });
+</script>
+{% endblock %}

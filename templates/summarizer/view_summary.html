@@ -1,0 +1,150 @@
+{% extends 'summarizer/base.html' %}
+
+{% block title %}Summary Details{% endblock %}
+
+{% block content %}
+<h1>📄 Summary Details</h1>
+
+<div class="stats">
+    <div class="stat-card">
+        <div class="stat-value">{{ summary.original_word_count }}</div>
+        <div class="stat-label">Original Words</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ summary.summary_word_count }}</div>
+        <div class="stat-label">Summary Words</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ summary.compression_ratio }}%</div>
+        <div class="stat-label">Compression</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ quizzes.count }}</div>
+        <div class="stat-label">Quizzes Taken</div>
+    </div>
+</div>
+
+<div class="info-section">
+    <p><strong>Created:</strong> {{ summary.created_at|date:"F d, Y at H:i" }}</p>
+    <p><strong>Sentences Requested:</strong> {{ summary.num_sentences }}</p>
+</div>
+
+<h2>Summary Text:</h2>
+<div class="summary-box">
+    {{ summary.summary_text }}
+</div>
+
+<!-- NEW: Take Quiz Section -->
+<div style="background: #f0f7ff; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #667eea;">
+    <h2 style="margin-top: 0;">🎯 Take a Quiz on This Summary</h2>
+    <p style="color: #666; margin-bottom: 15px;">Test your understanding of this summary with a new quiz!</p>
+    
+    <form method="post" action="{% url 'summarizer:quiz' %}">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="num_questions">Number of Questions:</label>
+            <input type="number" name="num_questions" id="num_questions" value="3" min="1" max="10">
+        </div>
+        
+        <button type="submit">Start New Quiz 🎯</button>
+    </form>
+</div>
+
+<h2>Original Text:</h2>
+<div class="summary-box" style="max-height: 300px; overflow-y: auto;">
+    {{ summary.original_text }}
+</div>
+
+{% if quizzes %}
+<h2>Quiz History:</h2>
+<div class="quiz-history">
+    {% for quiz in quizzes %}
+    <a href="{% url 'summarizer:quiz_detail' quiz.id %}" class="quiz-history-item" style="text-decoration: none; color: inherit; display: block; transition: all 0.2s;">
+        <div class="quiz-header">
+            <span class="quiz-date">{{ quiz.created_at|date:"M d, Y - H:i" }}</span>
+            <span class="quiz-score {% if quiz.passed %}passed{% else %}failed{% endif %}">
+                {{ quiz.score }}/{{ quiz.num_questions }} ({{ quiz.percentage }}%)
+            </span>
+        </div>
+        {% if quiz.completed_at %}
+        <div class="quiz-duration">
+            Completed: {{ quiz.completed_at|date:"H:i" }}
+        </div>
+        {% endif %}
+        <div class="view-details-hint" style="color: #667eea; font-size: 0.9em; margin-top: 8px; font-weight: 600;">
+            Click to view details →
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<p style="color: #666; text-align: center; padding: 20px;">No quizzes taken yet for this summary.</p>
+{% endif %}
+
+<div class="button-group">
+    <a href="{% url 'summarizer:home' %}" class="btn">Home 🏠</a>
+    <a href="{% url 'summarizer:history' %}" class="btn btn-secondary">View All Summaries 📜</a>
+</div>
+
+<style>
+.info-section {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+    margin: 20px 0;
+}
+
+.info-section p {
+    margin: 10px 0;
+    color: #333;
+}
+
+.quiz-history {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.quiz-history-item {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 4px solid #667eea;
+}
+
+.quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.quiz-date {
+    color: #667eea;
+    font-weight: 600;
+}
+
+.quiz-score {
+    font-weight: bold;
+    padding: 5px 10px;
+    border-radius: 4px;
+}
+
+.quiz-score.passed {
+    background: #d4edda;
+    color: #155724;
+}
+
+.quiz-score.failed {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.quiz-duration {
+    color: #666;
+    font-size: 0.9em;
+    margin-top: 5px;
+}
+</style>
+{% endblock %}

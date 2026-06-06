@@ -1,0 +1,36 @@
+{% extends 'summarizer/base.html' %}
+
+{% block title %}Quiz - Question {{ question_num }}{% endblock %}
+
+{% block content %}
+<h1>🎯 Quiz Time!</h1>
+
+<div class="progress-bar">
+    <div class="progress-fill" style="width: {% widthratio question_num total_questions 100 %}%"></div>
+</div>
+
+{% if message %}
+<div class="alert alert-{{ message_type }}">
+    {{ message }}
+</div>
+{% endif %}
+
+<div class="question-number">
+    Question {{ question_num }} of {{ total_questions }}
+</div>
+
+<div class="question-box">
+    {{ question.question_text }}
+</div>
+
+<form method="post" action="{% url 'summarizer:submit_answer' %}">
+    {% csrf_token %}
+    
+    <div class="form-group">
+        <label for="answer">Your Answer:</label>
+        <input type="text" name="answer" id="answer" autofocus required placeholder="Type your answer here...">
+    </div>
+    
+    <button type="submit">Submit Answer ➡️</button>
+</form>
+{% endblock %}

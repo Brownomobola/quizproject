@@ -1,0 +1,180 @@
+{% extends 'summarizer/base.html' %}
+
+{% block title %}Summary History{% endblock %}
+
+{% block content %}
+<h1>📜 Summary History</h1>
+<p class="subtitle">View all your generated summaries and quiz attempts</p>
+
+{% if summaries %}
+<div class="history-grid">
+    {% for summary in summaries %}
+    <div class="history-card">
+        <div class="card-header">
+            <span class="card-date">{{ summary.created_at|date:"M d, Y" }}</span>
+            <span class="card-badge">{{ summary.quizzes.count }} quiz(zes)</span>
+        </div>
+        
+        <div class="card-stats">
+            <div class="mini-stat">
+                <span class="mini-value">{{ summary.original_word_count }}</span>
+                <span class="mini-label">Original</span>
+            </div>
+            <div class="mini-stat">
+                <span class="mini-value">{{ summary.summary_word_count }}</span>
+                <span class="mini-label">Summary</span>
+            </div>
+            <div class="mini-stat">
+                <span class="mini-value">{{ summary.compression_ratio }}%</span>
+                <span class="mini-label">Ratio</span>
+            </div>
+        </div>
+        
+        <div class="card-preview">
+            {{ summary.summary_text|truncatewords:15 }}
+        </div>
+        
+        {% if summary.quizzes.exists %}
+        <div class="card-quiz-stats">
+            {% with last_quiz=summary.quizzes.first %}
+            <span class="last-quiz">
+                Last: {{ last_quiz.score }}/{{ last_quiz.num_questions }} 
+                ({{ last_quiz.percentage }}%)
+            </span>
+            {% endwith %}
+        </div>
+        {% endif %}
+        
+        <div style="display: flex; gap: 10px; margin-top: 10px;">
+            <a href="{% url 'summarizer:view_summary' summary.id %}" class="card-link" style="flex: 1;">View Details →</a>
+            <form method="post" action="{% url 'summarizer:quiz' %}" style="flex: 1;">
+                {% csrf_token %}
+                <input type="hidden" name="num_questions" value="3">
+                <input type="hidden" name="from_history" value="{{ summary.id }}">
+                <button type="submit" style="width: 100%; padding: 8px; background: #28a745; border: none; color: white; border-radius: 4px; cursor: pointer; font-weight: 600;">
+                    Take Quiz 🎯
+                </button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <p style="font-size: 3em;">📭</p>
+    <p style="font-size: 1.2em; color: #666;">No summaries yet</p>
+    <p style="color: #999;">Generate your first summary to get started!</p>
+    <a href="{% url 'summarizer:home' %}" class="btn" style="margin-top: 20px;">Create Summary ✨</a>
+</div>
+{% endif %}
+
+<div class="button-group" style="margin-top: 30px;">
+    <a href="{% url 'summarizer:home' %}" class="btn">Home 🏠</a>
+</div>
+
+<style>
+.history-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.history-card {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+    border-left: 4px solid #667eea;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.history-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.card-date {
+    color: #667eea;
+    font-weight: 600;
+    font-size: 0.9em;
+}
+
+.card-badge {
+    background: #667eea;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.8em;
+}
+
+.card-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.mini-stat {
+    text-align: center;
+    padding: 10px;
+    background: white;
+    border-radius: 4px;
+}
+
+.mini-value {
+    display: block;
+    font-weight: bold;
+    color: #667eea;
+}
+
+.mini-label {
+    display: block;
+    font-size: 0.8em;
+    color: #666;
+    margin-top: 4px;
+}
+
+.card-preview {
+    color: #333;
+    line-height: 1.6;
+    margin-bottom: 10px;
+    min-height: 60px;
+}
+
+.card-quiz-stats {
+    padding: 10px;
+    background: white;
+    border-radius: 4px;
+    margin-bottom: 10px;
+    font-size: 0.9em;
+    color: #666;
+}
+
+.card-link {
+    color: #667eea;
+    text-decoration: none;
+    font-weight: 600;
+    display: inline-block;
+    margin-top: 10px;
+}
+
+.card-link:hover {
+    text-decoration: underline;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    margin-top: 40px;
+}
+</style>
+{% endblock %}

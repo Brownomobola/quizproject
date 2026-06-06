@@ -1,0 +1,48 @@
+{% extends 'summarizer/base.html' %}
+
+{% block title %}Summary Results{% endblock %}
+
+{% block content %}
+<h1>📊 Summary Generated</h1>
+
+{% if error %}
+<div class="alert alert-error">
+    {{ error }}
+</div>
+{% endif %}
+
+<div class="stats">
+    <div class="stat-card">
+        <div class="stat-value">{{ summary.original_word_count }}</div>
+        <div class="stat-label">Original Words</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ summary.summary_word_count }}</div>
+        <div class="stat-label">Summary Words</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ summary.compression_ratio }}%</div>
+        <div class="stat-label">Compression</div>
+    </div>
+</div>
+
+<h2>Summary:</h2>
+<div class="summary-box">
+    {{ summary.summary_text }}
+</div>
+
+<h2>Would you like to take a quiz?</h2>
+<form method="post" action="{% url 'summarizer:quiz' %}">
+    {% csrf_token %}
+    
+    <div class="form-group">
+        <label for="num_questions">Number of Questions:</label>
+        <input type="number" name="num_questions" id="num_questions" value="3" min="1" max="10">
+    </div>
+    
+    <div class="button-group">
+        <button type="submit">Start Quiz 🎯</button>
+        <a href="{% url 'summarizer:home' %}" class="btn btn-secondary">Generate New Summary</a>
+    </div>
+</form>
+{% endblock %}
